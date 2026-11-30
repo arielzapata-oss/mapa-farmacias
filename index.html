@@ -791,20 +791,28 @@ function showToast(msg){
 }
 
 function copiarDatosPopup(datos){
-  const estado=datos.activo?'ACTIVO':'INACTIVO';
-  const texto=`ID: ${datos.id}
-Farmacia: ${datos.nombre}
-Dirección: ${datos.direccion}
-Localidad: ${datos.localidad}
-CP: ${datos.cp}
-Provincia: ${datos.provincia}${datos.email?`
-Mail: ${datos.email}`:''}
-Estado: ${estado}`;
-  navigator.clipboard.writeText(texto).then(()=>{
-    showToast('✅ Datos copiados al portapapeles');
-  }).catch(()=>{
-    alert('No se pudo copiar, intenta de nuevo');
-  });
+  // Copia 4 datos separados por TAB: ID | Nombre | Dirección | E-mail
+  // Al pegar en la primera celda de Excel / Google Sheets caen en 4 celdas seguidas.
+  const limpiar=function(v){
+    let s=String(v==null?'':v).replace(/[\t\r\n]+/g,' ').replace(/\s{2,}/g,' ').trim();
+    if(s.indexOf('"')!==-1) s='"'+s.replace(/"/g,'""')+'"';
+    return s;
+  };
+  const texto=[datos.id,datos.nombre,datos.direccion,datos.email].map(limpiar).join('\t');
+  const ok=function(){showToast('✅ Copiado: ID, Nombre, Dirección y E-mail (pegar en Excel)');};
+  const fallback=function(){
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=texto;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.focus();ta.select();
+      const r=document.execCommand('copy');
+      document.body.removeChild(ta);
+      if(r){ok();}else{alert('No se pudo copiar, intenta de nuevo');}
+    }catch(e){alert('No se pudo copiar, intenta de nuevo');}
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto).then(ok).catch(fallback);
+  }else{fallback();}
 }
 
 setTimeout(()=>showToast('✅ 3.152 farmacias cargadas al instante'),500);
