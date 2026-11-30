@@ -798,7 +798,10 @@ function copiarDatosPopup(datos){
     if(s.indexOf('"')!==-1) s='"'+s.replace(/"/g,'""')+'"';
     return s;
   };
-  const texto=[datos.id,datos.nombre,datos.direccion,datos.email].map(limpiar).join('\t');
+  // Dirección completa: calle y número, barrio/localidad y CP (se omite lo que venga vacío o en 0)
+  const cp=String(datos.cp==null?'':datos.cp).trim();
+  const dirCompleta=[datos.direccion,datos.localidad,(cp&&cp!=='0')?('CP '+cp):''].map(function(x){return String(x==null?'':x).trim();}).filter(Boolean).join(', ');
+  const texto=[datos.id,datos.nombre,dirCompleta,datos.email].map(limpiar).join('\t');
   const ok=function(){showToast('✅ Copiado: ID, Nombre, Dirección y E-mail (pegar en Excel)');};
   const fallback=function(){
     try{
