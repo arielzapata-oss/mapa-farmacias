@@ -1574,7 +1574,10 @@ const VTEX_REFRESH_MIN = 10;
 (function(){
   'use strict';
   // Cuentas internas que no son PDR (también se filtran en el Apps Script)
-  var EXCL = new Set(['171010','171012','171013','7717','243549','171018','1413','13632','7303','469','12790','9108','7619','8852','1794','9174']);
+  var EXCL = new Set(['171010','171012','171013','7717','243549','171018','1413','13632','7303','469','12790','9108','7619','8852','1794','9174',
+                      '171011','171014','171015','5385','8643','12855','171133','171134','171144']);
+  // IDs que no son números (cargas de prueba / duplicadas) tampoco van al mapa
+  function esInterna(id){ id = String(id); return EXCL.has(id) || !/^\d+$/.test(id); }
   PROV_CANON['provincia de buenos aires'] = 'BUENOS AIRES';
   PROV_CANON['pcia de buenos aires'] = 'BUENOS AIRES';
   PROV_CANON['pcia. de buenos aires'] = 'BUENOS AIRES';
@@ -1593,7 +1596,7 @@ const VTEX_REFRESH_MIN = 10;
       .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function(j){
         if (!j || !j.ok || !Array.isArray(j.data) || !j.data.length) throw new Error((j && j.error) || 'respuesta vacía');
-        var conv = transformJsonToPoints(j.data.filter(function(f){ return !EXCL.has(String(f.id)); }));
+        var conv = transformJsonToPoints(j.data.filter(function(f){ return !esInterna(f.id); }));
         if (!conv.points.length) throw new Error('sin farmacias válidas');
         return { points: conv.points, actualizado: j.actualizado || '' };
       });
@@ -1601,8 +1604,8 @@ const VTEX_REFRESH_MIN = 10;
 
   // Cuentas internas fuera del mapa siempre, aunque vengan en los datos del archivo
   function dropInternal(){
-    var tiene = POINTS.some(function(p){ return EXCL.has(String(p.id)); });
-    if (tiene) rebuild(POINTS.filter(function(p){ return !EXCL.has(String(p.id)); }));
+    var tiene = POINTS.some(function(p){ return esInterna(p.id); });
+    if (tiene) rebuild(POINTS.filter(function(p){ return !esInterna(p.id); }));
   }
 
   // Une lo que vino de VTEX con lo que ya trae el archivo:
@@ -1619,7 +1622,7 @@ const VTEX_REFRESH_MIN = 10;
     // De VTEX solo se suman farmacias NUEVAS si están activas.
     // Las que ya estaban en el mapa se actualizan siempre (así una inactivación se ve).
     var out = livePts.filter(function(p){ return base.has(String(p.id)) || p.act !== false; });
-    POINTS.forEach(function(p){ var id = String(p.id); if (!seen.has(id) && !EXCL.has(id)) out.push(p); });
+    POINTS.forEach(function(p){ var id = String(p.id); if (!seen.has(id) && !esInterna(id)) out.push(p); });
     return out;
   }
 
