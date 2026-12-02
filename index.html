@@ -1082,7 +1082,7 @@ document.getElementById('json-input').addEventListener('input',function(){
       <input id="redir-input" type="text" placeholder="ID del PDR…" inputmode="numeric">
       <button id="redir-btn" onclick="searchRedir()">Buscar</button>
     </div>
-    <div id="redir-results" style="display: flex;"><div class="rr-notfound">❌ ID <strong>109700</strong> no encontrado.<br><small style="color:#64748b">Asegurate de haber cargado el JSON en el mapa.</small></div></div>
+    <div id="redir-results"></div>
   </div>
   <div id="redir-grip">⠿</div>
 </div>
@@ -1559,6 +1559,149 @@ function makeDraggable(el, handle) {
     document.body.appendChild(pl);
     el('cov-pill-x').onclick=function(){clearSelection(false);};
   })();
+})();
+</script>
+<script>
+// ===== ESTADO EN VIVO DESDE VTEX (vía Apps Script) =====
+// Al abrir el mapa lee la planilla de la API de VTEX (a través del Apps Script publicado)
+// y reemplaza los datos cargados. Cada VTEX_REFRESH_MIN minutos vuelve a consultar y
+// actualiza el estado activa/inactiva sin mover la vista ni los filtros.
+// Si la consulta falla, el mapa sigue funcionando con los datos que ya trae el archivo.
+// Farmacias nuevas de VTEX: solo se suman si están ACTIVAS. Cuentas internas: nunca.
+// Los mails no vienen de VTEX: se conservan de los datos del archivo (por ID).
+const VTEX_LIVE_URL = 'https://script.google.com/macros/s/AKfycbwf90-TLCCzr5RjHhCQBVcxw9Va-594EkxutJxtE-r0vr2E6DXl8ogSxAbsyfIUxYj0/exec';
+const VTEX_REFRESH_MIN = 10;
+(function(){
+  'use strict';
+  // Cuentas internas que no son PDR (también se filtran en el Apps Script)
+  var EXCL = new Set(['171010','171012','171013','7717','243549','171018','1413','13632','7303','469','12790','9108','7619','8852','1794','9174']);
+  PROV_CANON['provincia de buenos aires'] = 'BUENOS AIRES';
+  PROV_CANON['pcia de buenos aires'] = 'BUENOS AIRES';
+  PROV_CANON['pcia. de buenos aires'] = 'BUENOS AIRES';
+
+  function setBadge(ok, text){
+    var old = document.getElementById('vtex-live'); if (old) old.remove();
+    var hp = document.querySelector('header p'); if (!hp) return;
+    var b = document.createElement('p'); b.id = 'vtex-live';
+    b.style.cssText = 'font-size:10px;margin-top:2px;opacity:.9;color:' + (ok ? '#6ee7b7' : '#cbd5e1');
+    b.textContent = (ok ? '● ' : '○ ') + text;
+    hp.insertAdjacentElement('afterend', b);
+  }
+
+  function fetchLive(){
+    return fetch(VTEX_LIVE_URL + (VTEX_LIVE_URL.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now())
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(j){
+        if (!j || !j.ok || !Array.isArray(j.data) || !j.data.length) throw new Error((j && j.error) || 'respuesta vacía');
+        var conv = transformJsonToPoints(j.data.filter(function(f){ return !EXCL.has(String(f.id)); }));
+        if (!conv.points.length) throw new Error('sin farmacias válidas');
+        return { points: conv.points, actualizado: j.actualizado || '' };
+      });
+  }
+
+  // Cuentas internas fuera del mapa siempre, aunque vengan en los datos del archivo
+  function dropInternal(){
+    var tiene = POINTS.some(function(p){ return EXCL.has(String(p.id)); });
+    if (tiene) rebuild(POINTS.filter(function(p){ return !EXCL.has(String(p.id)); }));
+  }
+
+  // Une lo que vino de VTEX con lo que ya trae el archivo:
+  // - conserva el mail por ID
+  // - las farmacias que ya no están en VTEX quedan como estaban (no desaparecen)
+  function merge(livePts){
+    var base = new Map(POINTS.map(function(p){ return [String(p.id), p]; }));
+    var seen = new Set();
+    livePts.forEach(function(p){
+      var id = String(p.id), old = base.get(id);
+      if (old && old.e && !p.e) p.e = old.e;
+      seen.add(id);
+    });
+    // De VTEX solo se suman farmacias NUEVAS si están activas.
+    // Las que ya estaban en el mapa se actualizan siempre (así una inactivación se ve).
+    var out = livePts.filter(function(p){ return base.has(String(p.id)) || p.act !== false; });
+    POINTS.forEach(function(p){ var id = String(p.id); if (!seen.has(id) && !EXCL.has(id)) out.push(p); });
+    return out;
+  }
+
+  function colorFor(p){ return p.act === false ? '#64748b' : (PROV_COLORS[p.p] || '#94a3b8'); }
+
+  // Carga completa (al abrir): igual que "Actualizar JSON" pero sin el cuadro ni la descarga
+  function rebuild(newPoints){
+    allM = [];
+    Object.values(clustersByProv).forEach(function(mc){ allClusters.removeLayer(mc); });
+    Object.keys(clustersByProv).forEach(function(k){ delete clustersByProv[k]; });
+    var counts = {};
+    var defColors = ['#3B82F6','#F59E0B','#10B981','#EF4444','#F97316','#06B6D4','#8B5CF6','#EC4899','#84CC16','#A855F7','#FBBF24','#14B8A6','#FB7185','#60A5FA','#FCD34D','#4ADE80','#F472B6','#FF6B35','#A78BFA','#2DD4BF','#FCA5A5','#86EFAC'];
+    var ci = 0;
+    newPoints.forEach(function(p){
+      counts[p.p] = (counts[p.p] || 0) + 1;
+      if (!PROV_COLORS[p.p]) { PROV_COLORS[p.p] = PROV_PALETTE[p.p] || defColors[ci % defColors.length]; ci++; }
+    });
+    Object.keys(PROV_COUNTS).forEach(function(k){ delete PROV_COUNTS[k]; });
+    Object.assign(PROV_COUNTS, counts);
+    POINTS.length = 0; newPoints.forEach(function(p){ POINTS.push(p); });
+    POINTS.forEach(function(p){
+      var m = L.marker([p.lat, p.lng], { icon: mkDot(colorFor(p), p.act === false) });
+      m.bindPopup(popupHtml(p), { maxWidth: 280 });
+      allM.push({ m: m, p: p });
+    });
+    buildProvSidebar(); buildCpSelector(POINTS); buildLocSelector(POINTS);
+    activeProv = ''; activeCp = ''; activeLoc = '';
+    buildLegend();
+    var n = POINTS.length.toLocaleString('es-AR'), np = Object.keys(PROV_COUNTS).length;
+    var stats = document.querySelectorAll('.hstat .n');
+    if (stats[0]) stats[0].textContent = n;
+    if (stats[1]) stats[1].textContent = n;
+    if (stats[3]) stats[3].textContent = np;
+    var hp = document.querySelector('header p');
+    if (hp) hp.textContent = n + ' farmacias · Ubicación exacta por dirección · ' + np + ' provincias';
+    refreshMarkers();
+    if (window.covRefresh) window.covRefresh();
+    setTimeout(function(){ if (typeof recalcularNN === 'function') recalcularNN(); }, 500);
+  }
+
+  // Refresco periódico: solo cambia el estado de los puntos que cambiaron
+  function updateStates(newPoints){
+    var byId = new Map(newPoints.map(function(p){ return [String(p.id), p]; }));
+    var changed = 0, nuevos = 0;
+    allM.forEach(function(i){
+      var np = byId.get(String(i.p.id)); if (!np) return;
+      if ((np.act === false) !== (i.p.act === false)) {
+        i.p.act = np.act;
+        i.m.setIcon(mkDot(colorFor(i.p), i.p.act === false));
+        i.m.setPopupContent(popupHtml(i.p));
+        changed++;
+      }
+    });
+    var have = new Set(allM.map(function(i){ return String(i.p.id); }));
+    byId.forEach(function(p, id){ if (!have.has(id) && p.act !== false) nuevos++; });
+    if (changed) { buildLegend(); if (window.covRefresh) window.covRefresh(); setTimeout(function(){ if (typeof recalcularNN === 'function') recalcularNN(); }, 300); }
+    return { changed: changed, nuevos: nuevos };
+  }
+
+  var firstLoad = true;
+  dropInternal();
+  function sync(){
+    if (/PEGAR_ACA/.test(VTEX_LIVE_URL)) { setBadge(false, 'Datos del archivo (falta configurar la URL de VTEX)'); return; }
+    fetchLive().then(function(r){
+      var label = 'Estado VTEX en vivo' + (r.actualizado ? ' · base del ' + r.actualizado : '');
+      if (firstLoad) {
+        rebuild(merge(r.points));
+        firstLoad = false;
+        setBadge(true, label);
+      } else {
+        var res = updateStates(r.points);
+        setBadge(true, label + (res.nuevos ? ' · ' + res.nuevos + ' nuevas (recargá para verlas)' : ''));
+        if (res.changed) showToast('🔄 ' + res.changed + ' farmacia' + (res.changed > 1 ? 's cambiaron' : ' cambió') + ' de estado');
+      }
+    }).catch(function(err){
+      console.warn('[VTEX en vivo]', err);
+      setBadge(false, firstLoad ? 'Datos del archivo (no se pudo leer VTEX)' : 'Sin conexión a VTEX · se muestra el último estado');
+    });
+  }
+  window.vtexSync = sync;
+  sync();
+  setInterval(sync, VTEX_REFRESH_MIN * 60 * 1000);
 })();
 </script>
 </body></html>
