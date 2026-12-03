@@ -675,6 +675,34 @@ function buildLegend(){
 }
 buildLegend();
 
+
+// ===== IR A UN PDR DESDE EL BUSCADOR (abre la tarjeta aunque esté dentro de un cluster o filtrado) =====
+function goToPDR(id){
+  const item=allM.find(i=>String(i.p.id)===String(id));
+  if(!item){ showToast('No se encontró el marcador del ID '+id+'. Recargá la página.'); return; }
+  const filtrado=()=>!!(activeProv||activeLoc||activeCp||window.covFilter);
+  const visible=()=>{ const g=clustersByProv[item.p.p]; return !!(g&&g.hasLayer(item.m)); };
+  // Si hay un filtro activo que deja afuera a esta farmacia, se quita para poder mostrarla
+  if(!visible()){
+    if(window.covFilter&&window.covClear)window.covClear(false);
+    if(filtrado()){
+      activeProv='';activeLoc='';activeCp='';
+      ['psel','locsel','cpsel'].forEach(k=>{const e=document.getElementById(k);if(e)e.value='';});
+      document.querySelectorAll('.pc').forEach(c=>c.classList.remove('active'));
+      buildLocSelector(POINTS);buildLegend();
+    }
+    refreshMarkers();
+  }
+  const ll=item.m.getLatLng();
+  map.stopLocate&&map.stopLocate();
+  map.setView(ll,17,{animate:false});
+  const g=clustersByProv[item.p.p];
+  const abrir=()=>{ item.m.openPopup(); };
+  if(g&&g.zoomToShowLayer&&g.hasLayer(item.m)){
+    g.zoomToShowLayer(item.m,()=>setTimeout(abrir,150));
+  } else { abrir(); }
+}
+
 function doSearch(){
   const q=normTxt(document.getElementById('sq').value);
   const box=document.getElementById('sr');box.innerHTML='';
@@ -712,15 +740,8 @@ function doSearch(){
       const inactTag=p.act===false?'<span style="background:#ef4444;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:6px">⛔ INACTIVO</span>':'';
       d.innerHTML=`<strong>${p.n}${inactTag}</strong><div class="rs">${p.a} · ${p.l}</div><span class="rid">ID: ${p.id}</span>`;
       d.addEventListener('click',()=>{
-        const item=allM.find(i=>i.p.id===p.id);
-        if(item){
-          if(window.covFilter&&window.covClear)window.covClear(false);
-          map.setView(item.m.getLatLng(),17);
-          item.m.openPopup();
-        } else {
-          console.warn('Marcador no encontrado para ID:',p.id);alert('El marcador no se pudo encontrar. Recarga la página.');
-        }
         document.getElementById('sq').value='';box.style.display='none';
+        goToPDR(p.id);
       });
       box.appendChild(d);
     });
@@ -762,15 +783,8 @@ function doSearch(){
       const inactTag=p.act===false?'<span style="background:#ef4444;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:6px">⛔ INACTIVO</span>':'';
       d.innerHTML=`<strong>${p.n}${inactTag}</strong><div class="rs">${p.a} · ${p.l}</div><span class="rid">ID: ${p.id}</span>`;
       d.addEventListener('click',()=>{
-        const item=allM.find(i=>i.p.id===p.id);
-        if(item){
-          if(window.covFilter&&window.covClear)window.covClear(false);
-          map.setView(item.m.getLatLng(),17);
-          item.m.openPopup();
-        } else {
-          console.warn('Marcador no encontrado para ID:',p.id);alert('El marcador no se pudo encontrar. Recarga la página.');
-        }
         document.getElementById('sq').value='';box.style.display='none';
+        goToPDR(p.id);
       });
       box.appendChild(d);
     });
@@ -1113,21 +1127,18 @@ function haversineKm(lat1, lon1, lat2, lon2) {
 // ===== RECALCULAR VECINOS MÁS CERCANOS =====
 // Se llama automáticamente cada vez que se aplica un JSON nuevo
 function recalcularNN() {
-  console.log('[NN] allM length:', typeof allM !== 'undefined' ? allM.length : 'undefined');
   if (typeof allM === 'undefined' || !allM.length) {
-    console.log('[NN] allM not ready, retrying in 1s...');
     setTimeout(recalcularNN, 1000);
     return;
   }
-
-  // Build index from allM (source of truth after JSON load)
-  // allM entries: {m: marker, p: {id, n, a, l, p(state uppercase), cp, lat, lng, act}}
+  // Solo arma el índice por ID (rápido). Los 3 vecinos más cercanos se calculan
+  // recién cuando alguien consulta ese ID en el panel Redireccionamientos.
   POINTS_BY_ID = {};
+  var active = [];
   allM.forEach(function(entry) {
     var pt = entry.p;
-    // Convert state from UPPERCASE to title case for PROV_CRITERIA lookup
     var stateTitleCase = (pt.p||'').toLowerCase().replace(/\b\w/g, function(c){ return c.toUpperCase(); });
-    POINTS_BY_ID[String(pt.id)] = {
+    var o = {
       id:        String(pt.id),
       name:      pt.n,
       address:   pt.a,
@@ -1138,32 +1149,37 @@ function recalcularNN() {
       lat:       pt.lat,
       lon:       pt.lng,
       isActive:  pt.act !== false,
-      nearest:   []
+      _nn:       null
     };
+    Object.defineProperty(o, 'nearest', {
+      enumerable: true,
+      get: function() {
+        if (!this._nn) this._nn = calcNearest(this, active);
+        return this._nn;
+      }
+    });
+    POINTS_BY_ID[o.id] = o;
+    if (o.isActive) active.push(o);
   });
+  console.log('[Redireccionamientos] índice listo:', Object.keys(POINTS_BY_ID).length, 'PDR,', active.length, 'activos');
+}
 
-  // Separate active points for NN search
-  var active = Object.values(POINTS_BY_ID).filter(function(p) { return p.isActive === true; });
-  var total = active.length;
-
-  // For each point in POINTS_BY_ID, find 3 nearest active neighbors
-  // O(n²) is fine for ~3000 points in browser (< 1 sec)
-  Object.values(POINTS_BY_ID).forEach(function(p) {
-    var dists = [];
-    for (var i = 0; i < active.length; i++) {
-      var nb = active[i];
-      if (String(nb.id) === String(p.id)) continue;
-      var d = haversineKm(p.lat, p.lon || p.lng, nb.lat, nb.lon || nb.lng);
-      dists.push({ id: nb.id, name: nb.name, city: nb.city, state: nb.state, dist_km: Math.round(d * 100) / 100 });
+// Los 3 PDR activos más cercanos a p (una sola pasada, sin ordenar todo)
+function calcNearest(p, active) {
+  var best = [];
+  for (var i = 0; i < active.length; i++) {
+    var nb = active[i];
+    if (nb.id === p.id) continue;
+    var d = haversineKm(p.lat, p.lon, nb.lat, nb.lon);
+    if (best.length < 3 || d < best[best.length-1].d) {
+      best.push({ nb: nb, d: d });
+      best.sort(function(a,b){ return a.d - b.d; });
+      if (best.length > 3) best.pop();
     }
-    dists.sort(function(a,b) { return a.dist_km - b.dist_km; });
-    p.nearest = dists.slice(0, 3);
-  });
-
-  if (typeof showToast === 'function') {
-    showToast('🔄 Redireccionamientos actualizados: ' + total + ' PDR activos');
   }
-  console.log('[Redireccionamientos] NN calculados para', Object.keys(POINTS_BY_ID).length, 'PDR');
+  return best.map(function(x){
+    return { id: x.nb.id, name: x.nb.name, city: x.nb.city, state: x.nb.state, dist_km: Math.round(x.d * 100) / 100 };
+  });
 }
 
 // ===== POPUP HELPER =====
