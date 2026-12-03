@@ -677,12 +677,10 @@ buildLegend();
 
 
 // ===== IR A UN PDR DESDE EL BUSCADOR (abre la tarjeta aunque esté dentro de un cluster o filtrado) =====
-function goToPDR(id){
-  const item=allM.find(i=>String(i.p.id)===String(id));
-  if(!item){ showToast('No se encontró el marcador del ID '+id+'. Recargá la página.'); return; }
+// Si un filtro activo deja afuera al PDR, se quita para poder mostrarlo
+function ensureVisible(item){
   const filtrado=()=>!!(activeProv||activeLoc||activeCp||window.covFilter);
   const visible=()=>{ const g=clustersByProv[item.p.p]; return !!(g&&g.hasLayer(item.m)); };
-  // Si hay un filtro activo que deja afuera a esta farmacia, se quita para poder mostrarla
   if(!visible()){
     if(window.covFilter&&window.covClear)window.covClear(false);
     if(filtrado()){
@@ -693,6 +691,11 @@ function goToPDR(id){
     }
     refreshMarkers();
   }
+}
+function goToPDR(id){
+  const item=allM.find(i=>String(i.p.id)===String(id));
+  if(!item){ showToast('No se encontró el marcador del ID '+id+'. Recargá la página.'); return; }
+  ensureVisible(item);
   const ll=item.m.getLatLng();
   map.stopLocate&&map.stopLocate();
   map.setView(ll,17,{animate:false});
@@ -1183,27 +1186,82 @@ function calcNearest(p, active) {
 }
 
 // ===== POPUP HELPER =====
-function openPopupById(id) {
-  if (typeof allM === 'undefined') return;
-  var entry = allM.find(function(e) {
-    return String(e.p.id) === String(id) || String(e.p.id) === String(parseInt(id, 10));
-  });
-  if (!entry || !entry.m) return;
-  if (typeof allClusters !== 'undefined' && allClusters.zoomToShowLayer) {
-    allClusters.zoomToShowLayer(entry.m, function() {
-      setTimeout(function() { entry.m.openPopup(); }, 220);
-    });
-  } else {
-    entry.m.openPopup();
-  }
+function openPopupById(id) { goToPDR(id); }
+
+// ===== RECORRIDO ORIGEN -> PDR SUGERIDO =====
+var redirOriginId = null;
+var routeLayer = null;
+var ROUTE_COLOR = '#f59e0b';
+
+function clearRoute() {
+  if (routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
 }
 
-// ===== FOCUS PDR EN MAPA =====
-function focusPDR(id) {
-  var p = POINTS_BY_ID[String(id)];
-  if (!p || typeof map === 'undefined') return;
-  map.setView([p.lat, p.lon], 16);
-  setTimeout(function() { openPopupById(id); }, 650);
+// Rumbo en grados (0 = norte, 90 = este) del punto 1 al punto 2
+function bearingDeg(lat1, lon1, lat2, lon2) {
+  var r = Math.PI / 180, y = Math.sin((lon2-lon1)*r) * Math.cos(lat2*r);
+  var x = Math.cos(lat1*r)*Math.sin(lat2*r) - Math.sin(lat1*r)*Math.cos(lat2*r)*Math.cos((lon2-lon1)*r);
+  return (Math.atan2(y, x) / r + 360) % 360;
+}
+function dirText(deg) {
+  var n = ['Norte','Noreste','Este','Sudeste','Sur','Sudoeste','Oeste','Noroeste'];
+  var s = ['N','NE','E','SE','S','SO','O','NO'];
+  var i = Math.round(deg / 45) % 8;
+  return { largo: n[i], corto: s[i] };
+}
+
+function drawRoute(o, nb) {
+  clearRoute();
+  var a = [o.lat, o.lon], b = [nb.lat, nb.lon];
+  var deg = bearingDeg(o.lat, o.lon, nb.lat, nb.lon);
+  var dir = dirText(deg);
+  var km = haversineKm(o.lat, o.lon, nb.lat, nb.lon);
+  var kmTxt = (Math.round(km * 10) / 10).toLocaleString('es-AR') + ' km';
+  routeLayer = L.layerGroup();
+  // halo + línea de puntos
+  L.polyline([a, b], { color: '#0f172a', weight: 8, opacity: .55, interactive: false }).addTo(routeLayer);
+  L.polyline([a, b], { color: ROUTE_COLOR, weight: 4, opacity: 1, dashArray: '10 8', interactive: false }).addTo(routeLayer);
+  // anillos en origen (azul) y destino (naranja)
+  L.circleMarker(a, { radius: 16, color: '#60a5fa', weight: 4, fill: false, interactive: false }).addTo(routeLayer);
+  L.circleMarker(b, { radius: 16, color: ROUTE_COLOR, weight: 4, fill: false, interactive: false }).addTo(routeLayer);
+  // flecha cerca del destino, apuntando en el sentido del recorrido
+  var t = 0.82, arrowPos = [a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t];
+  var pa = map.latLngToLayerPoint(a), pb = map.latLngToLayerPoint(b);
+  var screenDeg = Math.atan2(pb.y - pa.y, pb.x - pa.x) * 180 / Math.PI;
+  L.marker(arrowPos, { interactive: false, keyboard: false, icon: L.divIcon({
+    className: '', iconSize: [26, 26], iconAnchor: [13, 13],
+    html: '<div style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;transform:rotate(' + screenDeg + 'deg)">'
+        + '<svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 13 L21 13 M14 6 L22 13 L14 20" fill="none" stroke="' + ROUTE_COLOR + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+  }) }).addTo(routeLayer);
+  // etiqueta con distancia y dirección en el medio, con botón para quitar
+  var mid = [a[0] + (b[0]-a[0])*0.3, a[1] + (b[1]-a[1])*0.3];
+  var lbl = L.marker(mid, { keyboard: false, icon: L.divIcon({
+    className: '', iconSize: null, iconAnchor: [0, 0],
+    html: '<div id="route-label" style="transform:translate(16px,-50%);white-space:nowrap;background:#0f172a;color:#fde68a;border:2px solid ' + ROUTE_COLOR + ';border-radius:10px;padding:5px 10px;font:700 12px system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.6);cursor:pointer" title="Clic para quitar el recorrido">'
+        + kmTxt + ' · hacia el ' + dir.largo + ' (' + dir.corto + ') <span style="margin-left:6px;color:#94a3b8">✕</span></div>'
+  }) });
+  lbl.on('click', clearRoute);
+  lbl.addTo(routeLayer);
+  routeLayer.addTo(map);
+}
+
+// Ver en el mapa uno de los PDR sugeridos: recorrido desde el ID buscado + su tarjeta
+function showRedirTo(id) {
+  var nb = POINTS_BY_ID[String(id)], o = POINTS_BY_ID[String(redirOriginId)];
+  if (!nb) return;
+  if (!o) { goToPDR(id); return; }
+  var item = allM.find(function(i){ return String(i.p.id) === String(id); });
+  if (!item) { showToast('No se encontró el marcador del ID ' + id); return; }
+  ensureVisible(item);
+  map.fitBounds([[o.lat, o.lon], [nb.lat, nb.lon]], { padding: [90, 90], maxZoom: 18, animate: false });
+  drawRoute(o, nb);
+  var g = clustersByProv[item.p.p];
+  // Esperar a que los clusters terminen de reacomodarse tras el zoom antes de abrir la tarjeta
+  setTimeout(function() {
+    var suelto = g && g.hasLayer(item.m) && g.getVisibleParent && g.getVisibleParent(item.m) === item.m;
+    if (suelto) item.m.openPopup();
+    else L.popup({ maxWidth: 280 }).setLatLng([nb.lat, nb.lon]).setContent(popupHtml(item.p)).openOn(map);  // PDR dentro de un cluster: tarjeta suelta, sin perder el encuadre del recorrido
+  }, 600);
 }
 
 // ===== BUSCAR REDIRECCIONAMIENTOS =====
@@ -1235,7 +1293,7 @@ function searchRedir() {
   var html = '<div class="rr-origin">'
     + '<div class="ro-id">ID ' + p.id
     + ' <span style="color:' + stColor + '">' + stText + '</span>'
-    + ' <a href="#" onclick="openPopupById(\'' + p.id + '\');return false;" style="color:#60a5fa;font-size:10px;font-weight:400">📍 ver en mapa</a></div>'
+    + ' <a href="#" onclick="event.stopPropagation();clearRoute();goToPDR(\'' + p.id + '\');return false;" style="color:#60a5fa;font-size:10px;font-weight:400">📍 ver en mapa</a></div>'
     + '<div class="ro-name">' + p.name + '</div>'
     + '<div class="ro-loc">📍 ' + (p.address||'') + ' · ' + p.city + '</div>'
     + '<div style="margin-top:4px"><span style="background:' + provColor + ';color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:10px">' + (p.stateUpper ? p.stateUpper.replace(/\b\w/g, function(c){return c.toUpperCase();}) : state) + '</span></div>'
@@ -1261,7 +1319,7 @@ function searchRedir() {
         + '<span class="rr-badge ' + cls + '">' + icon + '</span></div>'
         + '<div class="rr-links">'
         + '<a href="' + mUrl + '" target="_blank">🗺️ Google Maps</a>'
-        + (nb ? '<a href="#" onclick="focusPDR(\'' + n.id + '\');return false;">📍 Ver en mapa</a>' : '')
+        + (nb ? '<a href="#" onclick="event.stopPropagation();showRedirTo(\'' + n.id + '\');return false;">📍 Ver en mapa</a>' : '')
         + '</div></div>';
     });
   }
@@ -1269,10 +1327,9 @@ function searchRedir() {
   res.innerHTML = html;
 
   // Pan + popup origen
-  if (p.lat && p.lon && typeof map !== 'undefined') {
-    map.setView([p.lat, p.lon], 15);
-    setTimeout(function() { openPopupById(p.id); }, 650);
-  }
+  redirOriginId = p.id;
+  clearRoute();
+  if (p.lat && p.lon && typeof map !== 'undefined') goToPDR(p.id);
 }
 
 // ===== INIT =====
