@@ -54,6 +54,11 @@ header p{font-size:11px;opacity:.8;margin-top:1px}
 #map .leaflet-tile-pane .leaflet-layer:first-child{filter:brightness(1.5) saturate(0.25)}
 #leg{position:absolute;bottom:20px;right:12px;background:rgba(15,23,42,.93);backdrop-filter:blur(6px);border:1px solid #334155;border-radius:10px;padding:10px 14px;box-shadow:0 4px 16px rgba(0,0,0,.4);z-index:1000;min-width:185px;max-height:340px;overflow-y:auto}
 #leg h4{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;font-weight:700}
+#leg h4{cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#leg h4 span{font-size:12px;color:#94a3b8}
+#leg.col{min-width:0;padding:7px 12px;overflow:hidden}
+#leg.col h4{margin-bottom:0}
+#leg.col #li{display:none}
 .lr{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:11px;color:#e2e8f0;white-space:nowrap}
 .ld{width:11px;height:11px;border-radius:50%;flex-shrink:0;border:1.5px solid rgba(255,255,255,.2)}
 #toast{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);background:rgba(30,58,95,.95);color:#fff;padding:9px 20px;border-radius:20px;font-size:12px;z-index:1003;pointer-events:none;transition:opacity .4s;opacity:0;white-space:nowrap;border:1px solid #2563eb}
@@ -344,7 +349,7 @@ function checkPwd(){
  <div id="map"></div>
 </div>
 <div id="statusbar">Mostrando <span id="sb-count">3.183</span> farmacias</div>
-<div id="leg"><h4>Referencias por provincia</h4><div id="li"><div class="lr"><div class="ld" style="background:#3B82F6"></div>Buenos aires (1349)</div><div class="lr"><div class="ld" style="background:#A855F7"></div>Mendoza (87)</div><div class="lr"><div class="ld" style="background:#EF4444"></div>Santa fe (296)</div><div class="lr"><div class="ld" style="background:#10B981"></div>Córdoba (568)</div><div class="lr"><div class="ld" style="background:#FBBF24"></div>Jujuy (59)</div><div class="lr"><div class="ld" style="background:#EC4899"></div>San juan (88)</div><div class="lr"><div class="ld" style="background:#F59E0B"></div>Ciudad autónoma de buenos aires (244)</div><div class="lr"><div class="ld" style="background:#60A5FA"></div>Río negro (22)</div><div class="lr"><div class="ld" style="background:#06B6D4"></div>Salta (98)</div><div class="lr"><div class="ld" style="background:#8B5CF6"></div>La pampa (82)</div><div class="lr"><div class="ld" style="background:#FF6B35"></div>Catamarca (11)</div><div class="lr"><div class="ld" style="background:#FCA5A5"></div>Chaco (2)</div><div class="lr"><div class="ld" style="background:#A78BFA"></div>Chubut (9)</div><div class="lr"><div class="ld" style="background:#2DD4BF"></div>Corrientes (3)</div><div class="lr"><div class="ld" style="background:#14B8A6"></div>Entre ríos (23)</div><div class="lr"><div class="ld" style="background:#86EFAC"></div>Formosa (1)</div><div class="lr"><div class="ld" style="background:#4ADE80"></div>La rioja (13)</div><div class="lr"><div class="ld" style="background:#F472B6"></div>Misiones (15)</div><div class="lr"><div class="ld" style="background:#FCD34D"></div>Neuquén (17)</div><div class="lr"><div class="ld" style="background:#84CC16"></div>San luis (71)</div><div class="lr"><div class="ld" style="background:#FB7185"></div>Santiago del estero (21)</div><div class="lr"><div class="ld" style="background:#F97316"></div>Tucumán (104)</div><div class="lr" style="margin-top:8px;padding-top:8px;border-top:1px solid #334155"><div class="ld" style="background:#64748b"></div><span style="color:#94a3b8">PDR Inactivos (356)</span></div></div></div>
+<div id="leg" class="col"><h4 id="leg-h" title="Mostrar / ocultar referencias">Referencias por provincia <span id="leg-x">▸</span></h4><div id="li"><div class="lr"><div class="ld" style="background:#3B82F6"></div>Buenos aires (1349)</div><div class="lr"><div class="ld" style="background:#A855F7"></div>Mendoza (87)</div><div class="lr"><div class="ld" style="background:#EF4444"></div>Santa fe (296)</div><div class="lr"><div class="ld" style="background:#10B981"></div>Córdoba (568)</div><div class="lr"><div class="ld" style="background:#FBBF24"></div>Jujuy (59)</div><div class="lr"><div class="ld" style="background:#EC4899"></div>San juan (88)</div><div class="lr"><div class="ld" style="background:#F59E0B"></div>Ciudad autónoma de buenos aires (244)</div><div class="lr"><div class="ld" style="background:#60A5FA"></div>Río negro (22)</div><div class="lr"><div class="ld" style="background:#06B6D4"></div>Salta (98)</div><div class="lr"><div class="ld" style="background:#8B5CF6"></div>La pampa (82)</div><div class="lr"><div class="ld" style="background:#FF6B35"></div>Catamarca (11)</div><div class="lr"><div class="ld" style="background:#FCA5A5"></div>Chaco (2)</div><div class="lr"><div class="ld" style="background:#A78BFA"></div>Chubut (9)</div><div class="lr"><div class="ld" style="background:#2DD4BF"></div>Corrientes (3)</div><div class="lr"><div class="ld" style="background:#14B8A6"></div>Entre ríos (23)</div><div class="lr"><div class="ld" style="background:#86EFAC"></div>Formosa (1)</div><div class="lr"><div class="ld" style="background:#4ADE80"></div>La rioja (13)</div><div class="lr"><div class="ld" style="background:#F472B6"></div>Misiones (15)</div><div class="lr"><div class="ld" style="background:#FCD34D"></div>Neuquén (17)</div><div class="lr"><div class="ld" style="background:#84CC16"></div>San luis (71)</div><div class="lr"><div class="ld" style="background:#FB7185"></div>Santiago del estero (21)</div><div class="lr"><div class="ld" style="background:#F97316"></div>Tucumán (104)</div><div class="lr" style="margin-top:8px;padding-top:8px;border-top:1px solid #334155"><div class="ld" style="background:#64748b"></div><span style="color:#94a3b8">PDR Inactivos (356)</span></div></div></div>
 <div id="toast" style="opacity: 1;">🔄 Redireccionamientos actualizados: 2827 PDR activos</div>
 <div id="update-overlay" class="">
   <div class="update-modal">
@@ -674,6 +679,17 @@ function buildLegend(){
   }
 }
 buildLegend();
+
+// Leyenda plegable (arranca cerrada para no tapar el mapa; se acuerda lo último que elegiste)
+(function(){
+  var leg=document.getElementById('leg'),h=document.getElementById('leg-h'),x=document.getElementById('leg-x');
+  if(!leg||!h)return;
+  function set(abierta){leg.classList.toggle('col',!abierta);x.textContent=abierta?'▾':'▸';try{localStorage.setItem('legAbierta',abierta?'1':'0');}catch(e){}}
+  var g=null;try{g=localStorage.getItem('legAbierta');}catch(e){}
+  set(g==='1');
+  h.addEventListener('click',function(e){e.stopPropagation();set(leg.classList.contains('col'));});
+  ['click','dblclick','mousedown','wheel'].forEach(function(ev){leg.addEventListener(ev,function(e){e.stopPropagation();});});
+})();
 
 
 // ===== IR A UN PDR DESDE EL BUSCADOR (abre la tarjeta aunque esté dentro de un cluster o filtrado) =====
