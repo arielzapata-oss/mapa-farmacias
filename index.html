@@ -14,12 +14,13 @@
 .zone-tooltip{background:#1F2937;color:#fff;border:1px solid #FFA726;font-weight:700;font-size:12px;padding:4px 8px}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Segoe UI',Arial,sans-serif;display:flex;flex-direction:column;height:100vh;overflow:hidden;background:#0f172a}
-header{background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 12px rgba(0,0,0,.2);flex-shrink:0;z-index:1002}
-header h1{font-size:15px;font-weight:700}
-header p{font-size:11px;opacity:.8;margin-top:1px}
+header{background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;padding:5px 16px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 12px rgba(0,0,0,.2);flex-shrink:0;z-index:1002}
+header h1{font-size:14px;font-weight:700;line-height:1.25}
+header p{font-size:10.5px;opacity:.8;margin-top:0;display:inline-block;line-height:1.3}
+#vtex-live{display:inline-block !important;margin:0 0 0 12px !important;font-size:10px !important}
 .hstats{display:flex;gap:18px;margin-left:auto}
 .hstat{text-align:center}
-.hstat .n{font-size:16px;font-weight:800}
+.hstat .n{font-size:15px;font-weight:800;line-height:1.2}
 .hstat .l{font-size:9px;opacity:.7;text-transform:uppercase;letter-spacing:.5px}
 #layout{display:flex;flex:1;overflow:hidden}
 #sb{width:275px;background:#1e293b;border-right:1px solid #334155;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;z-index:999}
@@ -74,7 +75,7 @@ header p{font-size:11px;opacity:.8;margin-top:1px}
 .login-box button{width:100%;padding:10px;border:none;border-radius:8px;background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .15s}
 .login-box button:hover{opacity:.9}
 #pwd-error{color:#f87171;font-size:12px;margin-top:10px;min-height:18px}
-.update-header-btn{background:rgba(37,99,235,.25);border:1.5px solid #2563eb;color:#60a5fa;border-radius:8px;padding:7px 18px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .2s;white-space:nowrap;margin-left:18px}
+.update-header-btn{background:rgba(37,99,235,.25);border:1.5px solid #2563eb;color:#60a5fa;border-radius:8px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .2s;white-space:nowrap;margin-left:18px}
 .update-header-btn:hover{background:rgba(37,99,235,.45);color:#fff;transform:translateY(-1px);box-shadow:0 4px 18px rgba(37,99,235,.4)}
 #update-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:10000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
 #update-overlay.show{display:flex}
@@ -114,7 +115,7 @@ header p{font-size:11px;opacity:.8;margin-top:1px}
 
 #redir-float{
   position:absolute;
-  top:58px;
+  top:52px;
   left:285px;
   width:310px;
   min-width:260px;
@@ -191,6 +192,7 @@ header p{font-size:11px;opacity:.8;margin-top:1px}
   background:#1d4ed8;color:#fff;font-size:9px;font-weight:800;
   width:17px;height:17px;border-radius:50%;margin-right:5px;
 }
+.rr-top{display:flex;align-items:center;gap:6px}
 .rr-name{font-size:11.5px;font-weight:700;color:#e2e8f0}
 .rr-loc{font-size:10px;color:#94a3b8;margin-top:2px}
 .rr-dist{font-size:12px;font-weight:800;margin-top:4px}
@@ -220,7 +222,7 @@ header p{font-size:11px;opacity:.8;margin-top:1px}
 /* ===== Panel de COBERTURA de la red ===== */
 #cov-btn{margin-left:10px}
 #cov-btn.on{background:#2563eb;color:#fff}
-#cov-panel{position:absolute;top:58px;right:56px;width:400px;max-width:calc(100vw - 340px);max-height:calc(100vh - 130px);background:#1e293b;border:1px solid #334155;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.55);z-index:1002;display:none;flex-direction:column;overflow:hidden;font-size:12px;color:#cbd5e1}
+#cov-panel{position:absolute;top:52px;right:56px;width:400px;max-width:calc(100vw - 340px);max-height:calc(100vh - 130px);background:#1e293b;border:1px solid #334155;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.55);z-index:1002;display:none;flex-direction:column;overflow:hidden;font-size:12px;color:#cbd5e1}
 #cov-panel.open{display:flex}
 #cov-head{display:flex;align-items:center;justify-content:space-between;padding:9px 10px 9px 12px;background:linear-gradient(135deg,#1e3a5f,#1d4ed8);color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
 #cov-x{background:rgba(255,255,255,.18);border:none;color:#fff;width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:13px}
@@ -255,7 +257,7 @@ header p{font-size:11px;opacity:.8;margin-top:1px}
 .cov-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1d3a6b;border:1px solid #2563eb;border-radius:8px;padding:6px 8px;margin-bottom:8px;font-size:11px;color:#e2e8f0}
 .cov-chip b{color:#fff}
 .cov-chip button,#cov-pill button{background:#2563eb;border:0;color:#fff;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
-#cov-pill{position:absolute;top:58px;left:calc(50% + 135px);transform:translateX(-50%);max-width:440px;z-index:1001;display:none;align-items:center;gap:10px;background:#1e293b;border:1px solid #2563eb;border-radius:20px;padding:6px 8px 6px 14px;font-size:12px;color:#e2e8f0;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#cov-pill{position:absolute;top:52px;left:calc(50% + 135px);transform:translateX(-50%);max-width:440px;z-index:1001;display:none;align-items:center;gap:10px;background:#1e293b;border:1px solid #2563eb;border-radius:20px;padding:6px 8px 6px 14px;font-size:12px;color:#e2e8f0;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 #cov-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <style id="jc-autofill-preloader-styles">
@@ -547,10 +549,6 @@ function popupHtml(p){
     <div style="margin-bottom:8px">
       <span style="background:${color};color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:10px">${p.p}</span>
     </div>
-    <div>
-      <button type="button" onclick="verFrente(this,${p.lat},${p.lng})" style="width:100%;background:#fff;color:#1e3a5f;border:1.5px solid #1e3a5f;font-size:11px;font-weight:700;padding:6px 10px;border-radius:6px;cursor:pointer;margin-bottom:8px">📷 Ver frente</button>
-      <div class="sv-box" style="display:none;margin-bottom:8px"></div>
-    </div>
     <div style="display:flex;gap:6px;margin-bottom:8px">
       <a href="${mapsUrl}" target="_blank" style="flex:1;text-align:center;background:#2563eb;color:#fff;font-size:11px;font-weight:600;padding:6px 10px;border-radius:6px;text-decoration:none">🗺️ Maps</a>
       <button onclick="copiarDatosPopup({id:'${p.id}',nombre:'${p.n.replace(/'/g,"\\'")}',direccion:'${p.a.replace(/'/g,"\\'")}',localidad:'${p.l.replace(/'/g,"\\'")}',cp:'${p.cp}',provincia:'${p.p}',email:'${(p.e||'').replace(/'/g,"\\'")}',activo:${p.act}})" style="flex:1;background:#2563eb;color:#fff;font-size:11px;font-weight:600;padding:6px 10px;border-radius:6px;border:none;cursor:pointer;transition:opacity .2s" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">📋 Copiar</button>
@@ -566,43 +564,6 @@ function hdrStats(){
   set('hs-total',tot);set('hs-act',act);set('hs-inact',tot-act);set('hs-prov',Object.keys(prov).length);
 }
 hdrStats();
-
-// ===== Vista del frente (Street View estático, se pide solo al tocar "Ver frente") =====
-const STREETVIEW_KEY='PEGAR_AQUI_TU_API_KEY';
-map.on('popupopen',function(e){window._pdrPopup=e.popup;});
-function svReflow(){if(window._pdrPopup)window._pdrPopup.update();}
-function svMsg(t){return '<div style="font-size:11px;color:#64748b;background:#fff;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 8px;text-align:center">'+t+'</div>';}
-function svBearing(la1,lo1,la2,lo2){
-  const r=Math.PI/180,y=Math.sin((lo2-lo1)*r)*Math.cos(la2*r);
-  const x=Math.cos(la1*r)*Math.sin(la2*r)-Math.sin(la1*r)*Math.cos(la2*r)*Math.cos((lo2-lo1)*r);
-  return Math.round(((Math.atan2(y,x)/r)+360)%360);
-}
-function verFrente(btn,lat,lng){
-  const box=btn.parentNode.querySelector('.sv-box');
-  if(box.dataset.open==='1'){box.style.display='none';box.dataset.open='0';btn.textContent='📷 Ver frente';svReflow();return;}
-  box.style.display='block';box.dataset.open='1';btn.textContent='🙈 Ocultar frente';
-  if(box.dataset.loaded==='1'){svReflow();return;}
-  if(!STREETVIEW_KEY||STREETVIEW_KEY.indexOf('PEGAR')===0){box.innerHTML=svMsg('Falta configurar la API key de Street View.');svReflow();return;}
-  box.innerHTML=svMsg('Cargando vista…');svReflow();
-  const base='https://maps.googleapis.com/maps/api/streetview';
-  fetch(base+'/metadata?location='+lat+','+lng+'&radius=50&source=outdoor&key='+STREETVIEW_KEY)
-    .then(r=>r.json())
-    .then(d=>{
-      if(d.status!=='OK'){box.innerHTML=svMsg('Sin vista de calle disponible para este punto.');box.dataset.loaded='1';svReflow();return;}
-      const dist=Math.abs(d.location.lat-lat)+Math.abs(d.location.lng-lng);
-      const head=dist>0.00003?'&heading='+svBearing(d.location.lat,d.location.lng,lat,lng):'';
-      const url=base+'?size=400x240&pano='+encodeURIComponent(d.pano_id)+head+'&fov=80&pitch=5&key='+STREETVIEW_KEY;
-      const link='https://www.google.com/maps/@?api=1&map_action=pano&pano='+encodeURIComponent(d.pano_id)+(head?'&heading='+head.split('=')[1]:'');
-      const img=new Image();
-      img.onload=function(){
-        box.innerHTML='<a href="'+link+'" target="_blank" title="Abrir en Street View"><img src="'+url+'" style="width:100%;display:block;border-radius:6px"></a><div style="font-size:9px;color:#64748b;margin-top:3px">Street View · puede no estar actualizada ' + (d.date?'('+d.date+')':'') + '</div>';
-        box.dataset.loaded='1';svReflow();
-      };
-      img.onerror=function(){box.innerHTML=svMsg('No se pudo cargar la imagen.');svReflow();};
-      img.src=url;
-    })
-    .catch(function(){box.innerHTML=svMsg('No se pudo consultar Street View (revisá la API key y el dominio).');svReflow();});
-}
 
 // Cargar todos los markers de una vez
 POINTS.forEach(p=>{
@@ -777,10 +738,21 @@ function doSearch(){
   const box=document.getElementById('sr');box.innerHTML='';
   if(q.length<2){box.style.display='none';return;}
 
-  // 1. Farmacias whose NAME matches (including inactive)
-  const nameHits=POINTS.filter(p=>normTxt(p.n).includes(q));
+  // Orden de resultados: 1) ID  2) Nombre  3) Localidad / barrio / zona  4) Calle, CP, mail y demás
+  const seen=new Set();
 
-  // 2. Localities whose name matches (group them)
+  // 1. Por ID (primero el ID exacto, después los que empiezan igual, después los que lo contienen)
+  const idHits=POINTS.filter(p=>String(p.id).includes(q)).sort((x,y)=>{
+    const rank=p=>{const i=String(p.id);return i===q?0:(i.startsWith(q)?1:2);};
+    return rank(x)-rank(y)||String(x.id).length-String(y.id).length||(Number(x.id)-Number(y.id));
+  });
+  idHits.forEach(p=>seen.add(p.id));
+
+  // 2. Por nombre (incluye inactivos)
+  const nameHits=POINTS.filter(p=>!seen.has(p.id)&&normTxt(p.n).includes(q));
+  nameHits.forEach(p=>seen.add(p.id));
+
+  // 3. Localidades / barrios / zonas (agrupadas)
   const locHits=POINTS.filter(p=>normTxt(p.l).includes(q));
   const locGroups={};
   locHits.forEach(p=>{
@@ -790,38 +762,44 @@ function doSearch(){
   });
   const groups=Object.values(locGroups).sort((a,b)=>b.items.length-a.items.length);
 
-  // 3. Farmacias whose ADDRESS matches (but not already in name hits)
+  // 4. Calle / dirección, CP, mail (los que no salieron antes)
   const addrHits=POINTS.filter(p=>
-    (normTxt(p.a).includes(q)||String(p.cp).includes(q)||String(p.id).includes(q)||(p.e&&p.e.includes(q)))
-    &&!normTxt(p.n).includes(q)
+    !seen.has(p.id)
+    &&(normTxt(p.a).includes(q)||String(p.cp).includes(q)||(p.e&&p.e.includes(q)))
     &&!normTxt(p.l).includes(q)
   );
 
-  const totalResults=nameHits.length+locHits.length+addrHits.length;
+  const totalResults=idHits.length+nameHits.length+locHits.length+addrHits.length;
   if(!totalResults){box.innerHTML='<div style="padding:10px 14px;font-size:12px;color:#94a3b8">Sin resultados</div>';box.style.display='block';return;}
 
-  // Section 1: Farmacias by name (INCLUYE INACTIVOS)
-  if(nameHits.length){
-    const sec=document.createElement('div');sec.className='sr-section';sec.textContent=`💊 Farmacias con ese nombre (${nameHits.length})`;
+  // Dibuja una sección de farmacias (con estado activo / inactivo)
+  function seccion(titulo,lista){
+    if(!lista.length)return;
+    const sec=document.createElement('div');sec.className='sr-section';sec.textContent=`${titulo} (${lista.length})`;
     box.appendChild(sec);
-    nameHits.slice(0,15).forEach(p=>{
+    lista.slice(0,15).forEach(p=>{
       const d=document.createElement('div');d.className='ri';
-      const inactTag=p.act===false?'<span style="background:#ef4444;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:6px">⛔ INACTIVO</span>':'';
-      d.innerHTML=`<strong>${p.n}${inactTag}</strong><div class="rs">${p.a} · ${p.l}</div><span class="rid">ID: ${p.id}</span>`;
+      const estTag=p.act===false
+        ?'<span style="background:#ef4444;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:6px">⛔ INACTIVO</span>'
+        :'<span style="background:#10b981;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:6px">✅ ACTIVO</span>';
+      d.innerHTML=`<strong>${p.n}</strong><div class="rs">${p.a} · ${p.l}</div><span class="rid">ID: ${p.id}</span>${estTag}`;
       d.addEventListener('click',()=>{
         document.getElementById('sq').value='';box.style.display='none';
         goToPDR(p.id);
       });
       box.appendChild(d);
     });
-    if(nameHits.length>15){
+    if(lista.length>15){
       const more=document.createElement('div');more.style.cssText='padding:6px 14px;font-size:11px;color:#64748b;text-align:center;border-bottom:1px solid #334155';
-      more.textContent=`+ ${nameHits.length-15} más...`;
+      more.textContent=`+ ${lista.length-15} más...`;
       box.appendChild(more);
     }
   }
 
-  // Section 2: Localities
+  seccion('🔢 Por ID',idHits);
+  seccion('💊 Farmacias con ese nombre',nameHits);
+
+  // Localidades
   if(groups.length){
     const sec=document.createElement('div');sec.className='sr-section';sec.textContent=`📍 Localidades (${groups.length})`;
     box.appendChild(sec);
@@ -843,26 +821,7 @@ function doSearch(){
     });
   }
 
-  // Section 3: Address matches (INCLUYE INACTIVOS)
-  if(addrHits.length){
-    const sec=document.createElement('div');sec.className='sr-section';sec.textContent=`🏠 Dirección (${addrHits.length})`;
-    box.appendChild(sec);
-    addrHits.slice(0,15).forEach(p=>{
-      const d=document.createElement('div');d.className='ri';
-      const inactTag=p.act===false?'<span style="background:#ef4444;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:6px">⛔ INACTIVO</span>':'';
-      d.innerHTML=`<strong>${p.n}${inactTag}</strong><div class="rs">${p.a} · ${p.l}</div><span class="rid">ID: ${p.id}</span>`;
-      d.addEventListener('click',()=>{
-        document.getElementById('sq').value='';box.style.display='none';
-        goToPDR(p.id);
-      });
-      box.appendChild(d);
-    });
-    if(addrHits.length>15){
-      const more=document.createElement('div');more.style.cssText='padding:6px 14px;font-size:11px;color:#64748b;text-align:center;border-bottom:1px solid #334155';
-      more.textContent=`+ ${addrHits.length-15} más...`;
-      box.appendChild(more);
-    }
-  }
+  seccion('🏠 Calle, CP o mail',addrHits);
 
   box.style.display='block';
 }
@@ -1149,7 +1108,7 @@ document.getElementById('json-input').addEventListener('input',function(){
 </script>
 
 
-<div id="redir-float" class="" style="inset: 72px auto auto 281px;">
+<div id="redir-float" class="" style="inset: 54px auto auto 281px;">
   <div id="redir-drag">
     <button class="rd-btn" id="redir-toggle" title="Colapsar / Expandir" style="position:absolute;top:8px;right:10px">▼</button>
     <div style="display:flex;flex-direction:column;gap:1px;pointer-events:none">
@@ -1225,12 +1184,15 @@ function recalcularNN() {
       }
     });
     POINTS_BY_ID[o.id] = o;
-    if (o.isActive) active.push(o);
+    active.push(o);  // las 3 más cercanas se toman entre TODAS (activas e inactivas); las inactivas se marcan en rojo
   });
   console.log('[Redireccionamientos] índice listo:', Object.keys(POINTS_BY_ID).length, 'PDR,', active.length, 'activos');
+  // Si el panel ya muestra una búsqueda, la vuelve a dibujar con los estados actuales (sin mover el mapa)
+  var _rr=document.getElementById('redir-results'), _ri=document.getElementById('redir-input');
+  if (_rr && _ri && _rr.style.display==='flex' && _ri.value.trim() && typeof searchRedir==='function') searchRedir(true);
 }
 
-// Los 3 PDR activos más cercanos a p (una sola pasada, sin ordenar todo)
+// Los 3 PDR más cercanos a p, activos o inactivos (una sola pasada, sin ordenar todo)
 function calcNearest(p, active) {
   var best = [];
   for (var i = 0; i < active.length; i++) {
@@ -1328,7 +1290,7 @@ function showRedirTo(id) {
 }
 
 // ===== BUSCAR REDIRECCIONAMIENTOS =====
-function searchRedir() {
+function searchRedir(silent) {
   var val = document.getElementById('redir-input').value.trim();
   var res = document.getElementById('redir-results');
   if (!val) { res.style.display = 'none'; return; }
@@ -1356,13 +1318,13 @@ function searchRedir() {
   var html = '<div class="rr-origin">'
     + '<div class="ro-id">ID ' + p.id
     + ' <span style="color:' + stColor + '">' + stText + '</span>'
-    + ' <a href="#" onclick="event.stopPropagation();clearRoute();goToPDR(\'' + p.id + '\');return false;" style="color:#60a5fa;font-size:10px;font-weight:400">📍 ver en mapa</a></div>'
+    + '</div>'
     + '<div class="ro-name">' + p.name + '</div>'
     + '<div class="ro-loc">📍 ' + (p.address||'') + ' · ' + p.city + '</div>'
     + '<div style="margin-top:4px"><span style="background:' + provColor + ';color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:10px">' + (p.stateUpper ? p.stateUpper.replace(/\b\w/g, function(c){return c.toUpperCase();}) : state) + '</span></div>'
     + '</div>'
     + '<div class="rr-crit">Criterio <strong>' + state + '</strong>: radio máx. <strong style="color:#f59e0b">' + crit + ' km</strong></div>'
-    + '<div class="rr-sec">PDR activos más cercanos:</div>';
+    + '<div class="rr-sec">PDR más cercanos:</div>';
 
   if (!nearest.length) {
     html += '<div class="rr-notfound">Sin vecinos. ¿Cargaste el JSON?</div>';
@@ -1375,9 +1337,11 @@ function searchRedir() {
       var nb = POINTS_BY_ID[String(n.id)];
       var mUrl = nb ? 'https://www.google.com/maps?q=' + nb.lat + ',' + nb.lon : '#';
       html += '<div class="rr-item">'
-        + '<div><span class="rr-num">' + (i+1) + '</span>'
-        + '<span class="rr-name">' + n.name + '</span></div>'
-        + '<div class="rr-loc">📍 ' + n.city + ' · ' + n.state + '</div>'
+        + '<div class="rr-top"><span class="rr-num">' + (i+1) + '</span>'
+        + (nb ? '<span style="color:' + (nb.isActive ? '#34d399' : '#f87171') + ';font-size:10px;font-weight:800;letter-spacing:.5px">' + (nb.isActive ? '✅ ACTIVO' : '⛔ INACTIVO') + '</span>' : '')
+        + '</div>'
+        + '<div class="rr-name" style="margin-top:3px">' + n.name + '</div>'
+        + '<div class="rr-loc">📍 ' + (nb && nb.address ? nb.address + ' · ' : '') + n.city + '</div>'
         + '<div class="rr-dist ' + cls + '">' + d + ' km'
         + '<span class="rr-badge ' + cls + '">' + icon + '</span></div>'
         + '<div class="rr-links">'
@@ -1390,6 +1354,7 @@ function searchRedir() {
   res.innerHTML = html;
 
   // Pan + popup origen
+  if (silent) return;
   redirOriginId = p.id;
   clearRoute();
   if (p.lat && p.lon && typeof map !== 'undefined') goToPDR(p.id);
