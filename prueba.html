@@ -14,15 +14,16 @@
 .zone-tooltip{background:#1F2937;color:#fff;border:1px solid #FFA726;font-weight:700;font-size:12px;padding:4px 8px}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Segoe UI',Arial,sans-serif;display:flex;flex-direction:column;height:100vh;overflow:hidden;background:#0f172a}
-header{background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 12px rgba(0,0,0,.2);flex-shrink:0;z-index:1002}
-header h1{font-size:15px;font-weight:700}
-header p{font-size:11px;opacity:.8;margin-top:1px}
+header{background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;padding:5px 16px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 12px rgba(0,0,0,.2);flex-shrink:0;z-index:1002}
+header h1{font-size:14px;font-weight:700;line-height:1.25}
+header p{font-size:10.5px;opacity:.8;margin-top:0;display:inline-block;line-height:1.3}
+#vtex-live{display:inline-block !important;margin:0 0 0 12px !important;font-size:10px !important}
 .hstats{display:flex;gap:18px;margin-left:auto}
 .hstat{text-align:center}
-.hstat .n{font-size:16px;font-weight:800}
+.hstat .n{font-size:15px;font-weight:800;line-height:1.2}
 .hstat .l{font-size:9px;opacity:.7;text-transform:uppercase;letter-spacing:.5px}
 #layout{display:flex;flex:1;overflow:hidden}
-#sb{width:275px;background:#1e293b;border-right:1px solid #334155;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;z-index:999}
+#sb{width:245px;background:#1e293b;border-right:1px solid #334155;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;z-index:999}
 .sbt{padding:8px 14px;font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;background:#0f172a;border-bottom:1px solid #334155;flex-shrink:0}
 .sw{padding:9px 12px;border-bottom:1px solid #334155;flex-shrink:0}
 .sw input{width:100%;padding:7px 10px;border:1px solid #475569;border-radius:6px;font-size:12px;outline:none;color:#e2e8f0;background:#334155}
@@ -74,7 +75,7 @@ header p{font-size:11px;opacity:.8;margin-top:1px}
 .login-box button{width:100%;padding:10px;border:none;border-radius:8px;background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .15s}
 .login-box button:hover{opacity:.9}
 #pwd-error{color:#f87171;font-size:12px;margin-top:10px;min-height:18px}
-.update-header-btn{background:rgba(37,99,235,.25);border:1.5px solid #2563eb;color:#60a5fa;border-radius:8px;padding:7px 18px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .2s;white-space:nowrap;margin-left:18px}
+.update-header-btn{background:rgba(37,99,235,.25);border:1.5px solid #2563eb;color:#60a5fa;border-radius:8px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .2s;white-space:nowrap;margin-left:18px}
 .update-header-btn:hover{background:rgba(37,99,235,.45);color:#fff;transform:translateY(-1px);box-shadow:0 4px 18px rgba(37,99,235,.4)}
 #update-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:10000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
 #update-overlay.show{display:flex}
@@ -114,8 +115,8 @@ header p{font-size:11px;opacity:.8;margin-top:1px}
 
 #redir-float{
   position:absolute;
-  top:58px;
-  left:285px;
+  top:52px;
+  left:255px;
   width:310px;
   min-width:260px;
   max-width:460px;
@@ -191,6 +192,7 @@ header p{font-size:11px;opacity:.8;margin-top:1px}
   background:#1d4ed8;color:#fff;font-size:9px;font-weight:800;
   width:17px;height:17px;border-radius:50%;margin-right:5px;
 }
+.rr-top{display:flex;align-items:center;gap:6px}
 .rr-name{font-size:11.5px;font-weight:700;color:#e2e8f0}
 .rr-loc{font-size:10px;color:#94a3b8;margin-top:2px}
 .rr-dist{font-size:12px;font-weight:800;margin-top:4px}
@@ -220,7 +222,7 @@ header p{font-size:11px;opacity:.8;margin-top:1px}
 /* ===== Panel de COBERTURA de la red ===== */
 #cov-btn{margin-left:10px}
 #cov-btn.on{background:#2563eb;color:#fff}
-#cov-panel{position:absolute;top:58px;right:56px;width:400px;max-width:calc(100vw - 340px);max-height:calc(100vh - 130px);background:#1e293b;border:1px solid #334155;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.55);z-index:1002;display:none;flex-direction:column;overflow:hidden;font-size:12px;color:#cbd5e1}
+#cov-panel{position:absolute;top:52px;right:56px;width:400px;max-width:calc(100vw - 340px);max-height:calc(100vh - 130px);background:#1e293b;border:1px solid #334155;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.55);z-index:1002;display:none;flex-direction:column;overflow:hidden;font-size:12px;color:#cbd5e1}
 #cov-panel.open{display:flex}
 #cov-head{display:flex;align-items:center;justify-content:space-between;padding:9px 10px 9px 12px;background:linear-gradient(135deg,#1e3a5f,#1d4ed8);color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
 #cov-x{background:rgba(255,255,255,.18);border:none;color:#fff;width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:13px}
@@ -255,7 +257,7 @@ header p{font-size:11px;opacity:.8;margin-top:1px}
 .cov-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1d3a6b;border:1px solid #2563eb;border-radius:8px;padding:6px 8px;margin-bottom:8px;font-size:11px;color:#e2e8f0}
 .cov-chip b{color:#fff}
 .cov-chip button,#cov-pill button{background:#2563eb;border:0;color:#fff;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
-#cov-pill{position:absolute;top:58px;left:calc(50% + 135px);transform:translateX(-50%);max-width:440px;z-index:1001;display:none;align-items:center;gap:10px;background:#1e293b;border:1px solid #2563eb;border-radius:20px;padding:6px 8px 6px 14px;font-size:12px;color:#e2e8f0;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#cov-pill{position:absolute;top:52px;left:calc(50% + 122px);transform:translateX(-50%);max-width:440px;z-index:1001;display:none;align-items:center;gap:10px;background:#1e293b;border:1px solid #2563eb;border-radius:20px;padding:6px 8px 6px 14px;font-size:12px;color:#e2e8f0;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 #cov-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <style id="jc-autofill-preloader-styles">
@@ -329,7 +331,7 @@ function checkPwd(){
 <div id="layout">
  <div id="sb">
   <div class="sbt">Buscar farmacia, localidad o ID</div>
-  <div class="sw"><input id="sq" type="text" placeholder="Nombre, localidad, dirección, CP, ID o mail..." oninput="doSearch()"></div>
+  <div class="sw"><input id="sq" type="text" placeholder="Nombre, localidad, CP, ID, mail…" oninput="doSearch()"></div>
   <div id="sr" style="display: none;"></div>
   <div class="fblock">
     <label>Filtrar por Provincia</label>
@@ -1108,7 +1110,7 @@ document.getElementById('json-input').addEventListener('input',function(){
 </script>
 
 
-<div id="redir-float" class="" style="inset: 72px auto auto 281px;">
+<div id="redir-float" class="" style="inset: 54px auto auto 255px;">
   <div id="redir-drag">
     <button class="rd-btn" id="redir-toggle" title="Colapsar / Expandir" style="position:absolute;top:8px;right:10px">▼</button>
     <div style="display:flex;flex-direction:column;gap:1px;pointer-events:none">
@@ -1337,10 +1339,10 @@ function searchRedir(silent) {
       var nb = POINTS_BY_ID[String(n.id)];
       var mUrl = nb ? 'https://www.google.com/maps?q=' + nb.lat + ',' + nb.lon : '#';
       html += '<div class="rr-item">'
-        + '<div><span class="rr-num">' + (i+1) + '</span>'
-        + '<span class="rr-name">' + n.name + '</span>'
-        + (nb && !nb.isActive ? '<span style="background:#ef4444;color:#fff;font-size:9px;font-weight:800;padding:2px 8px;border-radius:8px;margin-left:8px;letter-spacing:.4px;white-space:nowrap">⛔ INACTIVA</span>' : '')
+        + '<div class="rr-top"><span class="rr-num">' + (i+1) + '</span>'
+        + (nb ? '<span style="color:' + (nb.isActive ? '#34d399' : '#f87171') + ';font-size:10px;font-weight:800;letter-spacing:.5px">' + (nb.isActive ? '✅ ACTIVO' : '⛔ INACTIVO') + '</span>' : '')
         + '</div>'
+        + '<div class="rr-name" style="margin-top:3px">' + n.name + '</div>'
         + '<div class="rr-loc">📍 ' + (nb && nb.address ? nb.address + ' · ' : '') + n.city + '</div>'
         + '<div class="rr-dist ' + cls + '">' + d + ' km'
         + '<span class="rr-badge ' + cls + '">' + icon + '</span></div>'
