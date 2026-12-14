@@ -1187,6 +1187,9 @@ function recalcularNN() {
     if (o.isActive) active.push(o);
   });
   console.log('[Redireccionamientos] índice listo:', Object.keys(POINTS_BY_ID).length, 'PDR,', active.length, 'activos');
+  // Si el panel ya muestra una búsqueda, la vuelve a dibujar con los estados actuales (sin mover el mapa)
+  var _rr=document.getElementById('redir-results'), _ri=document.getElementById('redir-input');
+  if (_rr && _ri && _rr.style.display==='flex' && _ri.value.trim() && typeof searchRedir==='function') searchRedir(true);
 }
 
 // Los 3 PDR activos más cercanos a p (una sola pasada, sin ordenar todo)
@@ -1287,7 +1290,7 @@ function showRedirTo(id) {
 }
 
 // ===== BUSCAR REDIRECCIONAMIENTOS =====
-function searchRedir() {
+function searchRedir(silent) {
   var val = document.getElementById('redir-input').value.trim();
   var res = document.getElementById('redir-results');
   if (!val) { res.style.display = 'none'; return; }
@@ -1335,7 +1338,9 @@ function searchRedir() {
       var mUrl = nb ? 'https://www.google.com/maps?q=' + nb.lat + ',' + nb.lon : '#';
       html += '<div class="rr-item">'
         + '<div><span class="rr-num">' + (i+1) + '</span>'
-        + '<span class="rr-name">' + n.name + '</span></div>'
+        + '<span class="rr-name">' + n.name + '</span>'
+        + (nb && !nb.isActive ? '<span style="background:#ef4444;color:#fff;font-size:9px;font-weight:800;padding:2px 8px;border-radius:8px;margin-left:8px;letter-spacing:.4px;white-space:nowrap">⛔ INACTIVA</span>' : '')
+        + '</div>'
         + '<div class="rr-loc">📍 ' + (nb && nb.address ? nb.address + ' · ' : '') + n.city + '</div>'
         + '<div class="rr-dist ' + cls + '">' + d + ' km'
         + '<span class="rr-badge ' + cls + '">' + icon + '</span></div>'
@@ -1349,6 +1354,7 @@ function searchRedir() {
   res.innerHTML = html;
 
   // Pan + popup origen
+  if (silent) return;
   redirOriginId = p.id;
   clearRoute();
   if (p.lat && p.lon && typeof map !== 'undefined') goToPDR(p.id);
