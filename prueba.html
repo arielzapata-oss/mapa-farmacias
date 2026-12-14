@@ -23,7 +23,7 @@ header p{font-size:10.5px;opacity:.8;margin-top:0;display:inline-block;line-heig
 .hstat .n{font-size:15px;font-weight:800;line-height:1.2}
 .hstat .l{font-size:9px;opacity:.7;text-transform:uppercase;letter-spacing:.5px}
 #layout{display:flex;flex:1;overflow:hidden}
-#sb{width:245px;background:#1e293b;border-right:1px solid #334155;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;z-index:999}
+#sb{width:275px;background:#1e293b;border-right:1px solid #334155;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;z-index:999}
 .sbt{padding:8px 14px;font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;background:#0f172a;border-bottom:1px solid #334155;flex-shrink:0}
 .sw{padding:9px 12px;border-bottom:1px solid #334155;flex-shrink:0}
 .sw input{width:100%;padding:7px 10px;border:1px solid #475569;border-radius:6px;font-size:12px;outline:none;color:#e2e8f0;background:#334155}
@@ -116,7 +116,7 @@ header p{font-size:10.5px;opacity:.8;margin-top:0;display:inline-block;line-heig
 #redir-float{
   position:absolute;
   top:52px;
-  left:255px;
+  left:285px;
   width:310px;
   min-width:260px;
   max-width:460px;
@@ -257,7 +257,7 @@ header p{font-size:10.5px;opacity:.8;margin-top:0;display:inline-block;line-heig
 .cov-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1d3a6b;border:1px solid #2563eb;border-radius:8px;padding:6px 8px;margin-bottom:8px;font-size:11px;color:#e2e8f0}
 .cov-chip b{color:#fff}
 .cov-chip button,#cov-pill button{background:#2563eb;border:0;color:#fff;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
-#cov-pill{position:absolute;top:52px;left:calc(50% + 122px);transform:translateX(-50%);max-width:440px;z-index:1001;display:none;align-items:center;gap:10px;background:#1e293b;border:1px solid #2563eb;border-radius:20px;padding:6px 8px 6px 14px;font-size:12px;color:#e2e8f0;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#cov-pill{position:absolute;top:52px;left:calc(50% + 135px);transform:translateX(-50%);max-width:440px;z-index:1001;display:none;align-items:center;gap:10px;background:#1e293b;border:1px solid #2563eb;border-radius:20px;padding:6px 8px 6px 14px;font-size:12px;color:#e2e8f0;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 #cov-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <style id="jc-autofill-preloader-styles">
@@ -331,7 +331,7 @@ function checkPwd(){
 <div id="layout">
  <div id="sb">
   <div class="sbt">Buscar farmacia, localidad o ID</div>
-  <div class="sw"><input id="sq" type="text" placeholder="Nombre, localidad, CP, ID, mail…" oninput="doSearch()"></div>
+  <div class="sw"><input id="sq" type="text" placeholder="Nombre, localidad, dirección, CP, ID o mail..." oninput="doSearch()"></div>
   <div id="sr" style="display: none;"></div>
   <div class="fblock">
     <label>Filtrar por Provincia</label>
@@ -767,8 +767,10 @@ function doSearch(){
     box.appendChild(sec);
     nameHits.slice(0,15).forEach(p=>{
       const d=document.createElement('div');d.className='ri';
-      const inactTag=p.act===false?'<span style="background:#ef4444;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:6px">⛔ INACTIVO</span>':'';
-      d.innerHTML=`<strong>${p.n}${inactTag}</strong><div class="rs">${p.a} · ${p.l}</div><span class="rid">ID: ${p.id}</span>`;
+      const estTag=p.act===false
+        ?'<span style="background:#ef4444;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:6px">⛔ INACTIVO</span>'
+        :'<span style="background:#10b981;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:6px">✅ ACTIVO</span>';
+      d.innerHTML=`<strong>${p.n}</strong><div class="rs">${p.a} · ${p.l}</div><span class="rid">ID: ${p.id}</span>${estTag}`;
       d.addEventListener('click',()=>{
         document.getElementById('sq').value='';box.style.display='none';
         goToPDR(p.id);
@@ -810,8 +812,10 @@ function doSearch(){
     box.appendChild(sec);
     addrHits.slice(0,15).forEach(p=>{
       const d=document.createElement('div');d.className='ri';
-      const inactTag=p.act===false?'<span style="background:#ef4444;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:6px">⛔ INACTIVO</span>':'';
-      d.innerHTML=`<strong>${p.n}${inactTag}</strong><div class="rs">${p.a} · ${p.l}</div><span class="rid">ID: ${p.id}</span>`;
+      const estTag=p.act===false
+        ?'<span style="background:#ef4444;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:6px">⛔ INACTIVO</span>'
+        :'<span style="background:#10b981;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:6px">✅ ACTIVO</span>';
+      d.innerHTML=`<strong>${p.n}</strong><div class="rs">${p.a} · ${p.l}</div><span class="rid">ID: ${p.id}</span>${estTag}`;
       d.addEventListener('click',()=>{
         document.getElementById('sq').value='';box.style.display='none';
         goToPDR(p.id);
@@ -1110,7 +1114,7 @@ document.getElementById('json-input').addEventListener('input',function(){
 </script>
 
 
-<div id="redir-float" class="" style="inset: 54px auto auto 255px;">
+<div id="redir-float" class="" style="inset: 54px auto auto 281px;">
   <div id="redir-drag">
     <button class="rd-btn" id="redir-toggle" title="Colapsar / Expandir" style="position:absolute;top:8px;right:10px">▼</button>
     <div style="display:flex;flex-direction:column;gap:1px;pointer-events:none">
