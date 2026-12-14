@@ -738,10 +738,21 @@ function doSearch(){
   const box=document.getElementById('sr');box.innerHTML='';
   if(q.length<2){box.style.display='none';return;}
 
-  // 1. Farmacias whose NAME matches (including inactive)
-  const nameHits=POINTS.filter(p=>normTxt(p.n).includes(q));
+  // Orden de resultados: 1) ID  2) Nombre  3) Localidad / barrio / zona  4) Calle, CP, mail y demás
+  const seen=new Set();
 
-  // 2. Localities whose name matches (group them)
+  // 1. Por ID (primero el ID exacto, después los que empiezan igual, después los que lo contienen)
+  const idHits=POINTS.filter(p=>String(p.id).includes(q)).sort((x,y)=>{
+    const rank=p=>{const i=String(p.id);return i===q?0:(i.startsWith(q)?1:2);};
+    return rank(x)-rank(y)||String(x.id).length-String(y.id).length||(Number(x.id)-Number(y.id));
+  });
+  idHits.forEach(p=>seen.add(p.id));
+
+  // 2. Por nombre (incluye inactivos)
+  const nameHits=POINTS.filter(p=>!seen.has(p.id)&&normTxt(p.n).includes(q));
+  nameHits.forEach(p=>seen.add(p.id));
+
+  // 3. Localidades / barrios / zonas (agrupadas)
   const locHits=POINTS.filter(p=>normTxt(p.l).includes(q));
   const locGroups={};
   locHits.forEach(p=>{
@@ -751,21 +762,22 @@ function doSearch(){
   });
   const groups=Object.values(locGroups).sort((a,b)=>b.items.length-a.items.length);
 
-  // 3. Farmacias whose ADDRESS matches (but not already in name hits)
+  // 4. Calle / dirección, CP, mail (los que no salieron antes)
   const addrHits=POINTS.filter(p=>
-    (normTxt(p.a).includes(q)||String(p.cp).includes(q)||String(p.id).includes(q)||(p.e&&p.e.includes(q)))
-    &&!normTxt(p.n).includes(q)
+    !seen.has(p.id)
+    &&(normTxt(p.a).includes(q)||String(p.cp).includes(q)||(p.e&&p.e.includes(q)))
     &&!normTxt(p.l).includes(q)
   );
 
-  const totalResults=nameHits.length+locHits.length+addrHits.length;
+  const totalResults=idHits.length+nameHits.length+locHits.length+addrHits.length;
   if(!totalResults){box.innerHTML='<div style="padding:10px 14px;font-size:12px;color:#94a3b8">Sin resultados</div>';box.style.display='block';return;}
 
-  // Section 1: Farmacias by name (INCLUYE INACTIVOS)
-  if(nameHits.length){
-    const sec=document.createElement('div');sec.className='sr-section';sec.textContent=`💊 Farmacias con ese nombre (${nameHits.length})`;
+  // Dibuja una sección de farmacias (con estado activo / inactivo)
+  function seccion(titulo,lista){
+    if(!lista.length)return;
+    const sec=document.createElement('div');sec.className='sr-section';sec.textContent=`${titulo} (${lista.length})`;
     box.appendChild(sec);
-    nameHits.slice(0,15).forEach(p=>{
+    lista.slice(0,15).forEach(p=>{
       const d=document.createElement('div');d.className='ri';
       const estTag=p.act===false
         ?'<span style="background:#ef4444;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:6px">⛔ INACTIVO</span>'
@@ -777,14 +789,17 @@ function doSearch(){
       });
       box.appendChild(d);
     });
-    if(nameHits.length>15){
+    if(lista.length>15){
       const more=document.createElement('div');more.style.cssText='padding:6px 14px;font-size:11px;color:#64748b;text-align:center;border-bottom:1px solid #334155';
-      more.textContent=`+ ${nameHits.length-15} más...`;
+      more.textContent=`+ ${lista.length-15} más...`;
       box.appendChild(more);
     }
   }
 
-  // Section 2: Localities
+  seccion('🔢 Por ID',idHits);
+  seccion('💊 Farmacias con ese nombre',nameHits);
+
+  // Localidades
   if(groups.length){
     const sec=document.createElement('div');sec.className='sr-section';sec.textContent=`📍 Localidades (${groups.length})`;
     box.appendChild(sec);
@@ -806,28 +821,7 @@ function doSearch(){
     });
   }
 
-  // Section 3: Address matches (INCLUYE INACTIVOS)
-  if(addrHits.length){
-    const sec=document.createElement('div');sec.className='sr-section';sec.textContent=`🏠 Dirección (${addrHits.length})`;
-    box.appendChild(sec);
-    addrHits.slice(0,15).forEach(p=>{
-      const d=document.createElement('div');d.className='ri';
-      const estTag=p.act===false
-        ?'<span style="background:#ef4444;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:6px">⛔ INACTIVO</span>'
-        :'<span style="background:#10b981;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:6px">✅ ACTIVO</span>';
-      d.innerHTML=`<strong>${p.n}</strong><div class="rs">${p.a} · ${p.l}</div><span class="rid">ID: ${p.id}</span>${estTag}`;
-      d.addEventListener('click',()=>{
-        document.getElementById('sq').value='';box.style.display='none';
-        goToPDR(p.id);
-      });
-      box.appendChild(d);
-    });
-    if(addrHits.length>15){
-      const more=document.createElement('div');more.style.cssText='padding:6px 14px;font-size:11px;color:#64748b;text-align:center;border-bottom:1px solid #334155';
-      more.textContent=`+ ${addrHits.length-15} más...`;
-      box.appendChild(more);
-    }
-  }
+  seccion('🏠 Calle, CP o mail',addrHits);
 
   box.style.display='block';
 }
