@@ -1184,7 +1184,7 @@ function recalcularNN() {
       }
     });
     POINTS_BY_ID[o.id] = o;
-    if (o.isActive) active.push(o);
+    active.push(o);  // las 3 más cercanas se toman entre TODAS (activas e inactivas); las inactivas se marcan en rojo
   });
   console.log('[Redireccionamientos] índice listo:', Object.keys(POINTS_BY_ID).length, 'PDR,', active.length, 'activos');
   // Si el panel ya muestra una búsqueda, la vuelve a dibujar con los estados actuales (sin mover el mapa)
@@ -1192,7 +1192,7 @@ function recalcularNN() {
   if (_rr && _ri && _rr.style.display==='flex' && _ri.value.trim() && typeof searchRedir==='function') searchRedir(true);
 }
 
-// Los 3 PDR activos más cercanos a p (una sola pasada, sin ordenar todo)
+// Los 3 PDR más cercanos a p, activos o inactivos (una sola pasada, sin ordenar todo)
 function calcNearest(p, active) {
   var best = [];
   for (var i = 0; i < active.length; i++) {
@@ -1324,7 +1324,7 @@ function searchRedir(silent) {
     + '<div style="margin-top:4px"><span style="background:' + provColor + ';color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:10px">' + (p.stateUpper ? p.stateUpper.replace(/\b\w/g, function(c){return c.toUpperCase();}) : state) + '</span></div>'
     + '</div>'
     + '<div class="rr-crit">Criterio <strong>' + state + '</strong>: radio máx. <strong style="color:#f59e0b">' + crit + ' km</strong></div>'
-    + '<div class="rr-sec">PDR activos más cercanos:</div>';
+    + '<div class="rr-sec">PDR más cercanos:</div>';
 
   if (!nearest.length) {
     html += '<div class="rr-notfound">Sin vecinos. ¿Cargaste el JSON?</div>';
